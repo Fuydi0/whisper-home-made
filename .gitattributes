@@ -1,0 +1,19 @@
+# Normaliser les fins de ligne en LF dans le dépôt,
+# git restitue automatiquement en CRLF sur Windows au checkout.
+* text=auto eol=lf
+
+# Scripts PowerShell : forcer CRLF (convention Windows)
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Fichiers binaires explicites (pas de conversion)
+*.png binary
+*.jpg binary
+*.ico binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.exe binary
+*.dll binary
+*.pyd binary

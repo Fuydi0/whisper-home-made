@@ -1,0 +1,80 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Distribution / packaging
+*.egg
+*.egg-info/
+.eggs/
+*.manifest
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test / coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ===== PyInstaller =====
+build/
+dist/
+*.spec.bak
+
+# ===== Wisper (projet) =====
+# Modèles Whisper téléchargés (peuvent peser plusieurs Go)
+models/
+
+# Cache HuggingFace local éventuel
+.cache/
+
+# Frames temporaires de l'overlay
+.tmp_frames/
+
+# Logs runtime et build
+*.log
+build_log.txt
+run_console.txt
+run_stdout.txt
+run_stderr.txt
+
+# Enregistrements personnels (démos, captures)
+Enregistrement*.mp4
+*.mkv
+
+# ===== Secrets / config locale =====
+.env
+.env.local
+*.secret
+config.local.toml
+
+# ===== IDE / éditeurs =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== OS =====
+# Windows
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~

@@ -1,0 +1,37 @@
+[hotkey]
+key = "ctrl+space"
+mode = "toggle"
+cancel_key = "esc"
+reinject_key = "f9"
+
+[model]
+name = "large-v3-turbo"
+device = "cuda"
+compute_type = "float16"
+language = "fr"
+beam_size = 5
+initial_prompt = ""
+
+[audio]
+samplerate = 16000
+channels = 1
+
+[vad]
+enabled = true
+threshold = 0.5
+min_silence_ms = 300
+
+[inject]
+method = "clipboard"
+keep_in_clipboard = true
+
+[runtime]
+warmup_on_start = true
+beep = true
+autostart = false
+history_max = 50
+onboarded = true
+
+[ui]
+overlay_enabled = true
+
