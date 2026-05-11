@@ -2,7 +2,7 @@
 import sys, os, traceback
 from pathlib import Path
 
-LOG = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".wisper-home-made" / "diag.log"
+LOG = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".whisper-home-made" / "diag.log"
 LOG.parent.mkdir(parents=True, exist_ok=True)
 
 def step(name, fn):

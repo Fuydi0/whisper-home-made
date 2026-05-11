@@ -4,14 +4,14 @@ bundled with PyInstaller.
 When frozen by PyInstaller:
 - sys.frozen is True
 - sys._MEIPASS points to the temp extraction dir (data files)
-- sys.executable points to the .exe inside dist/Wisper/
+- sys.executable points to the .exe inside dist/Whisper/
 
 We separate three concepts:
 - APP_DIR: directory containing the running .exe (or src/ in dev). Where
   config.toml, sounds/, etc. live for read/write.
 - BUNDLE_DIR: directory containing bundled data (PyInstaller resources).
   Same as APP_DIR in dev, but _MEIPASS in frozen mode.
-- USER_DATA_DIR: a per-user writable dir (~/.wisper-home-made) for logs,
+- USER_DATA_DIR: a per-user writable dir (~/.whisper-home-made) for logs,
   history, history caches.
 """
 
@@ -40,7 +40,7 @@ def bundle_dir() -> Path:
 
 
 def user_data_dir() -> Path:
-    p = Path.home() / ".wisper-home-made"
+    p = Path.home() / ".whisper-home-made"
     p.mkdir(parents=True, exist_ok=True)
     return p
 

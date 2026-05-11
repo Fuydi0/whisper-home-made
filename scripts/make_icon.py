@@ -1,10 +1,10 @@
-"""Generate assets/wisper.ico from the tray glyph."""
+"""Generate assets/whisper.ico from the tray glyph."""
 
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "wisper.ico"
+OUT = ROOT / "assets" / "whisper.ico"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 

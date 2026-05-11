@@ -17,7 +17,7 @@ class OnboardingDialog(QDialog):
     def __init__(self, default_model: str = "large-v3-turbo",
                  default_language: str = "fr"):
         super().__init__()
-        self.setWindowTitle("Bienvenue dans Wisper Home Made")
+        self.setWindowTitle("Bienvenue dans Whisper Home Made")
         self.setModal(True)
         self.resize(560, 540)
         theme.apply(self)
@@ -32,7 +32,7 @@ class OnboardingDialog(QDialog):
         root.addWidget(title)
 
         subtitle = QLabel(
-            "Wisper Home Made transcrit ta voix en local sur ton GPU. "
+            "Whisper Home Made transcrit ta voix en local sur ton GPU. "
             "Choisis ton modèle de départ et ta langue principale, et c'est parti."
         )
         subtitle.setWordWrap(True)

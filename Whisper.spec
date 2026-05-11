@@ -1,11 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for Wisper Home Made.
+"""PyInstaller spec for Whisper Home Made.
 
 Build with:
-    .venv\Scripts\pyinstaller.exe Wisper.spec --noconfirm
+    .venv\Scripts\pyinstaller.exe Whisper.spec --noconfirm
 
 Outputs:
-    dist/Wisper/Wisper.exe   (+ accompanying _internal/ folder, ~1.2 GB)
+    dist/Whisper/Whisper.exe   (+ accompanying _internal/ folder, ~1.2 GB)
 
 Notes:
 - mode=onedir (not onefile) -> faster startup, less AV false positives.
@@ -25,7 +25,7 @@ SP = ROOT / ".venv" / "Lib" / "site-packages"
 # --- Data files (config, sounds, assets, models metadata) ---
 datas = [
     (str(ROOT / "config.toml"), "."),
-    (str(ROOT / "assets" / "wisper.ico"), "assets"),
+    (str(ROOT / "assets" / "whisper.ico"), "assets"),
 ]
 
 # Sounds: pre-generate them so they're embedded
@@ -84,7 +84,7 @@ hiddenimports = [
 
 
 a = Analysis(
-    ["wisper_main.py"],
+    ["whisper_main.py"],
     pathex=[str(ROOT)],
     binaries=binaries,
     datas=datas,
@@ -124,7 +124,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="Wisper",
+    name="Whisper",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -135,7 +135,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=str(ROOT / "assets" / "wisper.ico"),
+    icon=str(ROOT / "assets" / "whisper.ico"),
 )
 
 coll = COLLECT(
@@ -145,5 +145,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="Wisper",
+    name="Whisper",
 )

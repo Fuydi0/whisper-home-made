@@ -63,7 +63,7 @@ class Tray(QObject):
         self.icon_rec = _make_tray_icon("recording")
         self.icon_busy = _make_tray_icon("processing")
         self.tray = QSystemTrayIcon(self.icon_idle)
-        self.tray.setToolTip("Wisper Home Made")
+        self.tray.setToolTip("Whisper Home Made")
 
         menu = QMenu()
         a_settings = QAction("Paramètres…", menu)

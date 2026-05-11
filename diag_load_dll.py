@@ -4,7 +4,7 @@ import sys
 import ctypes
 from pathlib import Path
 
-LOG = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".wisper-home-made" / "diag_dll.log"
+LOG = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".whisper-home-made" / "diag_dll.log"
 
 
 def log(msg):

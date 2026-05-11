@@ -4,7 +4,7 @@ from pathlib import Path
 
 from src.paths import app_dir, is_frozen
 
-APP_NAME = "WisperHomeMade"
+APP_NAME = "WhisperHomeMade"
 ROOT = app_dir()
 
 

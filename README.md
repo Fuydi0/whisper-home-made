@@ -1,32 +1,47 @@
-# Wisper Home Made
+# Whisper Home Made
 
-> Dictée vocale **100% locale** pour Windows. Maintiens une touche, parle, le texte est tapé dans la fenêtre active.
+> **L'alternative gratuite et 100% locale aux dictées vocales IA payantes.**
+> Maintiens une touche, parle, le texte est tapé dans la fenêtre active. Aucun abonnement, aucun cloud, aucune donnée envoyée nulle part.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)]()
+[![Free](https://img.shields.io/badge/price-FREE-brightgreen.svg)]()
 
-## Pourquoi ?
+## Pourquoi ce projet ?
 
-Les dictées vocales modernes (Windows Voice Access, Dragon, services cloud) sont soit limitées, soit envoient ton audio à un serveur distant. **Wisper Home Made** fait tourner [Whisper d'OpenAI](https://github.com/openai/whisper) directement sur ta machine, via le moteur ultra-rapide [faster-whisper](https://github.com/SYSTRAN/faster-whisper) accéléré par GPU NVIDIA.
+Les dictées vocales IA modernes (Wispr Flow, SuperWhisper, Aiko, Dragon, etc.) sont **excellentes** mais elles ont toutes un ou plusieurs de ces inconvénients :
 
-- 🔒 **Privé** : aucune donnée ne quitte ta machine
-- ⚡ **Rapide** : modèle `large-v3-turbo` sur GPU = transcription quasi-instantanée
-- 🌍 **Multilingue** : français, anglais, et toutes les langues supportées par Whisper
-- 🎯 **Précis** : qualité de transcription au niveau de l'état de l'art
-- 💻 **Universel** : fonctionne dans n'importe quelle fenêtre Windows (navigateur, mail, IDE, jeu…)
+| Service | Prix | Cloud ? | Plateforme |
+|---|---|---|---|
+| **Wispr Flow** | ~12 $/mois | ✅ Oui | Windows / Mac |
+| **SuperWhisper** | ~8.49 $/mois | ❌ Local | Mac uniquement |
+| **Aiko** | Achat unique | ❌ Local | Mac uniquement |
+| **Dragon NaturallySpeaking** | 200-500 $ | ✅/❌ | Windows |
+| **Windows Voice Access** | Gratuit | ✅ Oui | Windows (qualité limitée) |
+| **🟢 Whisper Home Made** | **Gratuit** | **❌ 100% local** | **Windows** |
+
+**Whisper Home Made** fait tourner [Whisper d'OpenAI](https://github.com/openai/whisper) (le modèle de transcription open-source state-of-the-art) directement sur ton GPU NVIDIA, via le moteur ultra-rapide [faster-whisper](https://github.com/SYSTRAN/faster-whisper). Tu obtiens une qualité de transcription comparable (voire supérieure) aux services payants, avec **zéro abonnement** et **zéro fuite de données**.
+
+> 💡 Le nom "Whisper Home Made" est volontaire : c'est ton propre Whisper, fait maison, qui tourne chez toi.
 
 ## Fonctionnalités
 
-- Push-to-talk via raccourci clavier configurable (par défaut `Ctrl+Space`)
-- Mode **toggle** ou **maintien** au choix
-- Détection automatique de fin de phrase via [Silero VAD](https://github.com/snakers4/silero-vad)
-- Injection du texte par presse-papiers (gère parfaitement Unicode/accents) ou via SendInput
-- Overlay visuel discret pendant l'enregistrement
-- Icône dans le system tray avec historique des transcriptions
-- Réinjection rapide du dernier texte (`F9` par défaut)
-- Annulation à la volée (`Esc`)
-- Démarrage automatique avec Windows (optionnel)
+- 🔒 **100% local** : aucune donnée ne quitte ta machine
+- 💸 **Gratuit à vie** : pas d'abonnement, pas de freemium
+- ⚡ **Rapide** : modèle `large-v3-turbo` sur GPU = transcription quasi-instantanée
+- 🌍 **Multilingue** : français, anglais, et toutes les langues supportées par Whisper
+- 🎯 **Précis** : qualité state-of-the-art (le modèle Whisper d'OpenAI)
+- 💻 **Universel** : fonctionne dans n'importe quelle fenêtre Windows (navigateur, mail, IDE, jeu…)
+- 🎛️ **Configurable** : raccourci, modèle, langue, mode, son… tout est ajustable
+- 🪟 **Overlay discret** pendant l'enregistrement
+- 📜 **Historique** des dernières transcriptions
+- 🔁 **Réinjection rapide** du dernier texte (raccourci dédié)
+- 🚀 **Démarrage automatique** avec Windows (optionnel)
+
+## Démo
+
+> *(À venir : un GIF de démonstration sera ajouté ici.)*
 
 ## Prérequis
 
@@ -41,8 +56,8 @@ Les dictées vocales modernes (Windows Voice Access, Dragon, services cloud) son
 
 ```powershell
 # 1. Cloner le dépôt
-git clone https://github.com/<ton-pseudo>/wisper-home-made.git
-cd wisper-home-made
+git clone https://github.com/Fuydi0/whisper-home-made.git
+cd whisper-home-made
 
 # 2. Créer un environnement virtuel
 python -m venv .venv
@@ -55,7 +70,7 @@ pip install -r requirements.txt
 ## Lancement
 
 ```powershell
-python wisper_main.py
+python whisper_main.py
 ```
 
 Au premier lancement, le modèle configuré (`large-v3-turbo` par défaut, ~1.5 Go) est téléchargé automatiquement dans le cache HuggingFace.
@@ -112,7 +127,7 @@ Toute la configuration se trouve dans [`config.toml`](config.toml). Sections pri
 ## Architecture
 
 ```
-wisper_main.py        # Entry point (gestion crash + redirection stdio)
+whisper_main.py       # Entry point (gestion crash + redirection stdio)
 config.toml           # Configuration utilisateur
 src/
 ├── app.py            # App principale (PySide6)
@@ -132,7 +147,7 @@ src/
     ├── overlay.py    # Overlay visuel pendant enregistrement
     ├── settings.py   # Fenêtre de paramètres
     └── pages/        # Pages des paramètres
-assets/wisper.ico     # Icône application
+assets/whisper.ico    # Icône application
 sounds/               # Sons de feedback (start.wav, stop.wav)
 scripts/              # Scripts PowerShell (install raccourci, packaging)
 ```
@@ -145,7 +160,7 @@ Pour générer un `.exe` autonome qui ne nécessite pas Python installé :
 .\scripts\package.ps1
 ```
 
-L'exécutable est généré dans `dist/Wisper/Wisper.exe`.
+L'exécutable est généré dans `dist/Whisper/Whisper.exe`.
 
 ## Troubleshooting
 
@@ -166,11 +181,17 @@ L'exécutable est généré dans `dist/Wisper/Wisper.exe`.
 - Une autre app utilise peut-être déjà ce raccourci ; change `hotkey.key` dans `config.toml`
 
 **Logs et crash reports**
-- Tu trouveras les logs dans `%USERPROFILE%\.wisper-home-made\` (`stdio.log`, `crash.log`)
+- Tu trouveras les logs dans `%USERPROFILE%\.whisper-home-made\` (`stdio.log`, `crash.log`)
+
+## Contribuer
+
+Les contributions sont les bienvenues ! N'hésite pas à ouvrir une [issue](https://github.com/Fuydi0/whisper-home-made/issues) pour signaler un bug ou proposer une fonctionnalité, ou à soumettre une [pull request](https://github.com/Fuydi0/whisper-home-made/pulls).
 
 ## Licence
 
 [MIT](LICENSE) — Timo Cacheux, 2026.
+
+Tu peux utiliser, modifier, redistribuer ce projet librement, y compris à des fins commerciales. Aucune obligation, juste créditer l'auteur original.
 
 ## Crédits
 
@@ -180,3 +201,5 @@ Construit avec :
 - [PySide6](https://wiki.qt.io/Qt_for_Python) — interface graphique
 - [sounddevice](https://python-sounddevice.readthedocs.io/) — capture audio
 - [pynput](https://pynput.readthedocs.io/) — gestion du clavier global
+
+Et bien sûr, [Whisper d'OpenAI](https://github.com/openai/whisper) qui rend tout ça possible.

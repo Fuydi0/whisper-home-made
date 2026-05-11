@@ -242,7 +242,7 @@ class App(QObject):
     def _start_model_load(self, model_id: str):
         m = self.cfg["model"]
         self.tray.set_busy()
-        self.tray.notify("Wisper", f"Chargement du modèle {model_id}…")
+        self.tray.notify("Whisper", f"Chargement du modèle {model_id}…")
         self._loader = ModelLoaderThread(
             name=model_id, device=m["device"], compute_type=m["compute_type"],
             language=m["language"], beam_size=m["beam_size"],
@@ -267,7 +267,7 @@ class App(QObject):
         if old is not None:
             old.unload()
         self.tray.set_idle()
-        self.tray.notify("Wisper", f"Modèle {t.name} prêt")
+        self.tray.notify("Whisper", f"Modèle {t.name} prêt")
         if self.settings_window:
             self.settings_window.on_model_loaded()
             self.settings_window.update_app_state({"model": t.name})
@@ -275,7 +275,7 @@ class App(QObject):
     @Slot(str)
     def _on_loader_failed(self, err: str):
         self.tray.set_idle()
-        self.tray.notify("Wisper", f"Échec : {err}")
+        self.tray.notify("Whisper", f"Échec : {err}")
         if self.settings_window:
             self.settings_window.on_model_failed(err)
 
@@ -328,7 +328,7 @@ class App(QObject):
             sr = self.cfg["audio"]["samplerate"]
             if audio.size < sr // 4:
                 log.info("trop court, ignoré")
-                self.tray.notify("Wisper", "Enregistrement trop court")
+                self.tray.notify("Whisper", "Enregistrement trop court")
                 self._cleanup_after_recording()
                 return
 
@@ -366,7 +366,7 @@ class App(QObject):
                 if not result["ok"]:
                     log.error(f"injection échouée : {result['error']}")
                     self.tray.notify(
-                        "Wisper",
+                        "Whisper",
                         "Injection impossible — texte dans le presse-papier (Ctrl+V)"
                     )
                 elif result["fallback"]:
@@ -376,14 +376,14 @@ class App(QObject):
                 if self.settings_window:
                     self.settings_window.refresh_history()
             else:
-                self.tray.notify("Wisper", "Rien transcrit")
+                self.tray.notify("Whisper", "Rien transcrit")
         finally:
             self._cleanup_after_recording()
 
     @Slot(str)
     def _on_transcribe_failed(self, err: str):
         log.error(f"transcription échouée : {err}")
-        self.tray.notify("Wisper", f"Transcription échouée : {err}")
+        self.tray.notify("Whisper", f"Transcription échouée : {err}")
         self._cleanup_after_recording()
 
     @Slot()
@@ -413,7 +413,7 @@ class App(QObject):
     def _on_reinject(self):
         """Re-inject the last successfully transcribed text."""
         if not self._last_text:
-            self.tray.notify("Wisper", "Aucune transcription récente à ré-injecter")
+            self.tray.notify("Whisper", "Aucune transcription récente à ré-injecter")
             return
         log.info(f"ré-injection : {self._last_text!r}")
         inj = self.cfg["inject"]
@@ -421,7 +421,7 @@ class App(QObject):
                         keep_in_clipboard=inj.get("keep_in_clipboard", True))
         if not result["ok"]:
             self.tray.notify(
-                "Wisper",
+                "Whisper",
                 "Ré-injection impossible — texte dans le presse-papier (Ctrl+V)"
             )
 
@@ -501,7 +501,7 @@ class App(QObject):
 
 def main():
     setup_logging()
-    log.info("=== Wisper Home Made — démarrage ===")
+    log.info("=== Whisper Home Made — démarrage ===")
     app = App()
     sys.exit(app.run())
 

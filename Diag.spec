@@ -47,7 +47,7 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz, a.scripts, [],
     exclude_binaries=True,
-    name="WisperDiag",
+    name="WhisperDiag",
     debug=False, strip=False, upx=False, console=True,
 )
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="WisperDiag")
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="WhisperDiag")

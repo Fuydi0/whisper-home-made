@@ -11,7 +11,7 @@ LOG_FILE = LOG_DIR / "app.log"
 
 def setup(level: int = logging.INFO) -> logging.Logger:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    logger = logging.getLogger("wisper")
+    logger = logging.getLogger("whisper-home-made")
     if logger.handlers:
         return logger
     logger.setLevel(level)
@@ -32,5 +32,5 @@ def setup(level: int = logging.INFO) -> logging.Logger:
     return logger
 
 
-def get(name: str = "wisper") -> logging.Logger:
+def get(name: str = "whisper-home-made") -> logging.Logger:
     return logging.getLogger(name)

@@ -6,7 +6,7 @@ from pathlib import Path
 
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
-LOG = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".wisper-home-made" / "probe.log"
+LOG = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".whisper-home-made" / "probe.log"
 LOG.parent.mkdir(parents=True, exist_ok=True)
 
 

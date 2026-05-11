@@ -27,7 +27,7 @@ class SettingsWindow(QWidget):
         super().__init__()
         self.cfg = cfg
         self.app_state = app_state if app_state is not None else {}
-        self.setWindowTitle("Wisper Home Made")
+        self.setWindowTitle("Whisper Home Made")
         self.resize(960, 640)
         self.setMinimumSize(820, 540)
         theme.apply(self)
@@ -59,7 +59,7 @@ class SettingsWindow(QWidget):
         v.setSpacing(4)
 
         # Logo / title de l'app
-        brand = QLabel("Wisper")
+        brand = QLabel("Whisper")
         brand.setStyleSheet("color: #15171C; font-size: 16px; font-weight: 700; "
                             "background: transparent; padding: 0 6px 12px 6px;")
         v.addWidget(brand)
@@ -89,7 +89,7 @@ class SettingsWindow(QWidget):
         footer.setAlignment(Qt.AlignCenter)
         v.addWidget(footer)
 
-        brand_btn = QPushButton("Wisper Home Made")
+        brand_btn = QPushButton("Whisper Home Made")
         brand_btn.setObjectName("SidebarBrand")
         brand_btn.setEnabled(False)
         v.addWidget(brand_btn)

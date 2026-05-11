@@ -1,4 +1,4 @@
-"""Entry point for Wisper Home Made.
+"""Entry point for Whisper Home Made.
 
 Adds:
 - faulthandler to catch native segfaults
@@ -21,7 +21,7 @@ from datetime import datetime
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
 
-USER = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".wisper-home-made"
+USER = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".whisper-home-made"
 USER.mkdir(parents=True, exist_ok=True)
 CRASH = USER / "crash.log"
 STDIO = USER / "stdio.log"
