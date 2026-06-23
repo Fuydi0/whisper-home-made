@@ -47,11 +47,15 @@ if (Test-Path "dist\Whisper\_internal\nvidia") {
 # Build CPU : le binaire ne contient pas les DLL CUDA, donc on fige device="cpu"
 # dans la config embarquée (honnête, et évite toute sonde CUDA au démarrage).
 if (-not $Gpu) {
-    $bundledCfg = "dist\Whisper\_internal\config.toml"
+    $bundledCfg = Join-Path (Get-Location) "dist\Whisper\_internal\config.toml"
     if (Test-Path $bundledCfg) {
-        (Get-Content $bundledCfg -Raw) -replace 'device = "auto"','device = "cpu"' |
-            Set-Content $bundledCfg -Encoding utf8
-        Write-Host "  - config embarquée figée sur device=cpu" -ForegroundColor Gray
+        # IMPORTANT : écrire en UTF-8 SANS BOM. PowerShell 5.1 `Set-Content
+        # -Encoding utf8` ajoute un BOM que tomllib refuse de parser au runtime.
+        $cfgTxt = [System.IO.File]::ReadAllText($bundledCfg)
+        $cfgTxt = $cfgTxt -replace 'device = "auto"','device = "cpu"'
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        [System.IO.File]::WriteAllText($bundledCfg, $cfgTxt, $utf8NoBom)
+        Write-Host "  - config embarquée figée sur device=cpu (UTF-8 sans BOM)" -ForegroundColor Gray
     }
 }
 
@@ -93,7 +97,10 @@ Si la transcription est trop lente, choisis un modèle plus petit
 
 Tout est 100% local : aucune donnée vocale ne quitte ton PC.
 "@
-$readme | Out-File -FilePath "dist\LISEZMOI.txt" -Encoding utf8
+[System.IO.File]::WriteAllText(
+    (Join-Path (Get-Location) "dist\LISEZMOI.txt"),
+    $readme,
+    (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host "[6/6] Zip..." -ForegroundColor Cyan
 $ts = Get-Date -Format "yyyyMMdd"

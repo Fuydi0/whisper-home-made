@@ -23,7 +23,8 @@ def _resolve_config_path() -> Path:
     bundled = bundle_dir() / "config.toml"
     if bundled.exists() and bundled != candidate:
         try:
-            user_candidate.write_text(bundled.read_text(encoding="utf-8"),
+            # utf-8-sig retire un éventuel BOM pour écrire une copie propre.
+            user_candidate.write_text(bundled.read_text(encoding="utf-8-sig"),
                                       encoding="utf-8")
             return user_candidate
         except Exception:
@@ -34,18 +35,24 @@ CONFIG_PATH = _resolve_config_path()
 ROOT = app_dir()  # backwards-compat
 
 
+def _load_toml(path: Path) -> dict:
+    # Lecture tolérante au BOM : certains éditeurs (Notepad) et PowerShell
+    # ajoutent un BOM UTF-8 en tête de fichier, que tomllib.load() (qui attend
+    # de l'UTF-8 strict) refuse. utf-8-sig retire le BOM s'il est présent.
+    text = path.read_text(encoding="utf-8-sig")
+    return tomllib.loads(text)
+
+
 def load(path: Path | None = None) -> dict:
     path = path or CONFIG_PATH
     try:
-        with open(path, "rb") as f:
-            return tomllib.load(f)
+        return _load_toml(path)
     except (OSError, tomllib.TOMLDecodeError):
         # Config absente ou corrompue : on retombe sur le défaut bundlé pour ne
         # jamais empêcher l'app de démarrer.
         bundled = bundle_dir() / "config.toml"
         if bundled.exists() and bundled != path:
-            with open(bundled, "rb") as f:
-                return tomllib.load(f)
+            return _load_toml(bundled)
         raise
 
 
