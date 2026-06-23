@@ -3,7 +3,7 @@ import threading
 import time
 
 from PySide6.QtCore import QObject, Signal, Slot, QTimer, Qt
-from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMessageBox
+from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
 from src import config, history, sounds
 from src.audio import Recorder, trim_with_vad
@@ -171,18 +171,13 @@ class App(QObject):
         self.qapp.setQuitOnLastWindowClosed(False)
 
         # La zone de notification (system tray) est l'unique point d'entrée vers
-        # les Paramètres. Si elle est indisponible, on prévient l'utilisateur
-        # mais on laisse l'app tourner (le hotkey reste fonctionnel).
+        # les Paramètres. Si elle semble indisponible, on le NOTE mais on ne
+        # bloque JAMAIS le démarrage (le check peut être un faux négatif au tout
+        # début du lancement, et un modal bloquant figerait l'app). Le hotkey
+        # reste fonctionnel dans tous les cas.
         if not QSystemTrayIcon.isSystemTrayAvailable():
-            log.warning("zone de notification (system tray) indisponible")
-            QMessageBox.warning(
-                None, "Whisper Home Made",
-                "La zone de notification Windows n'est pas disponible.\n\n"
-                "L'application va quand même se lancer et le raccourci clavier "
-                "fonctionnera, mais l'icône et le menu Paramètres risquent de ne "
-                "pas s'afficher. Active la zone de notification dans les "
-                "paramètres Windows pour un confort optimal."
-            )
+            log.warning("zone de notification (system tray) signalée indisponible "
+                        "au démarrage — on tente quand même d'afficher l'icône")
 
         self.tray = Tray()
         self.tray.open_settings.connect(self._show_settings)
