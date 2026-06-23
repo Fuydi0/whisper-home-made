@@ -37,10 +37,13 @@ def enable():
         venv_pythonw = ROOT / ".venv" / "Scripts" / "pythonw.exe"
         if venv_pythonw.exists():
             pythonw = venv_pythonw
+        # On lance le vrai point d'entrée whisper_main.py (et non `-m src.app`)
+        # pour bénéficier du correctif OpenMP et du setup des DLL CUDA.
+        entry = ROOT / "whisper_main.py"
         script = (
             f'Set WshShell = CreateObject("WScript.Shell")\r\n'
             f'WshShell.CurrentDirectory = "{ROOT}"\r\n'
-            f'WshShell.Run """{pythonw}"" -m src.app", 0, False\r\n'
+            f'WshShell.Run """{pythonw}"" ""{entry}""", 0, False\r\n'
         )
     _startup_dir().mkdir(parents=True, exist_ok=True)
     _vbs_path().write_text(script, encoding="utf-8")

@@ -91,4 +91,6 @@ class Tray(QObject):
         self.tray.setIcon(self.icon_busy)
 
     def notify(self, title: str, msg: str):
-        self.tray.showMessage(title, msg, self.icon_idle, 2000)
+        self.tray.showMessage(
+            title, msg, QSystemTrayIcon.MessageIcon.Information, 2500
+        )

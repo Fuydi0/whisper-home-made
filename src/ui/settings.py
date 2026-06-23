@@ -84,10 +84,10 @@ class SettingsWindow(QWidget):
 
         v.addStretch()
 
-        footer = QLabel("Local · GPU CUDA")
-        footer.setObjectName("SidebarFooter")
-        footer.setAlignment(Qt.AlignCenter)
-        v.addWidget(footer)
+        self.footer = QLabel("Local · 100% hors-ligne")
+        self.footer.setObjectName("SidebarFooter")
+        self.footer.setAlignment(Qt.AlignCenter)
+        v.addWidget(self.footer)
 
         brand_btn = QPushButton("Whisper Home Made")
         brand_btn.setObjectName("SidebarBrand")
@@ -154,3 +154,10 @@ class SettingsWindow(QWidget):
         self.app_state.update(state)
         self.home_page.app_state = self.app_state
         self.home_page.refresh()
+
+    def set_device_label(self, device: str):
+        """Met à jour le pied de sidebar avec le matériel réellement utilisé."""
+        if device == "cuda":
+            self.footer.setText("Local · GPU NVIDIA")
+        else:
+            self.footer.setText("Local · Processeur (CPU)")

@@ -2,35 +2,20 @@ import sys
 import threading
 import time
 
-from src.diag_step import step as _s
-_s("app: stdlib done")
-
 from PySide6.QtCore import QObject, Signal, Slot, QTimer, Qt
-from PySide6.QtWidgets import QApplication
-_s("app: PySide6 done")
+from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMessageBox
 
 from src import config, history, sounds
-_s("app: config/history/sounds done")
 from src.audio import Recorder, trim_with_vad
-_s("app: audio done")
 from src.inject import inject
-_s("app: inject done")
 from src.logger import setup as setup_logging, get as get_logger
-_s("app: logger done")
 from src.transcribe import Transcriber
-_s("app: transcribe (faster_whisper) done")
 from src.ui.overlay import Overlay
-_s("app: overlay done")
 from src.ui.tray import Tray
-_s("app: tray done")
 from src.ui.settings import SettingsWindow
-_s("app: settings done")
 from src.ui.model_loader import ModelLoaderThread
-_s("app: model_loader done")
 from src.ui.onboarding import OnboardingDialog
-_s("app: onboarding done")
 from src.ui.transcribe_worker import TranscribeWorker
-_s("app: transcribe_worker done")
 
 log = get_logger()
 
@@ -185,6 +170,20 @@ class App(QObject):
         self.qapp.setPalette(pal)
         self.qapp.setQuitOnLastWindowClosed(False)
 
+        # La zone de notification (system tray) est l'unique point d'entrée vers
+        # les Paramètres. Si elle est indisponible, on prévient l'utilisateur
+        # mais on laisse l'app tourner (le hotkey reste fonctionnel).
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            log.warning("zone de notification (system tray) indisponible")
+            QMessageBox.warning(
+                None, "Whisper Home Made",
+                "La zone de notification Windows n'est pas disponible.\n\n"
+                "L'application va quand même se lancer et le raccourci clavier "
+                "fonctionnera, mais l'icône et le menu Paramètres risquent de ne "
+                "pas s'afficher. Active la zone de notification dans les "
+                "paramètres Windows pour un confort optimal."
+            )
+
         self.tray = Tray()
         self.tray.open_settings.connect(self._show_settings)
         self.tray.quit_requested.connect(self._quit)
@@ -235,7 +234,10 @@ class App(QObject):
             model_id, lang = dlg.result_choice
             self.cfg["model"]["name"] = model_id
             self.cfg["model"]["language"] = lang
-        self.cfg["runtime"]["onboarded"] = True
+            # On ne marque « onboarded » que si l'utilisateur a validé son choix.
+            # S'il a fait « Plus tard », l'accueil sera re-proposé au prochain
+            # lancement (l'app démarre quand même avec le modèle par défaut).
+            self.cfg["runtime"]["onboarded"] = True
         config.save(self.cfg)
 
     # ---- Model lifecycle ----
@@ -267,10 +269,17 @@ class App(QObject):
         if old is not None:
             old.unload()
         self.tray.set_idle()
-        self.tray.notify("Whisper", f"Modèle {t.name} prêt")
+        where = "GPU" if getattr(t, "device", "") == "cuda" else "CPU"
+        self.tray.notify("Whisper", f"Modèle {t.name} prêt ({where})")
+        if t.fell_back:
+            self.tray.notify(
+                "Whisper",
+                "Aucun GPU NVIDIA détecté : transcription sur le processeur (CPU)."
+            )
         if self.settings_window:
             self.settings_window.on_model_loaded()
             self.settings_window.update_app_state({"model": t.name})
+            self.settings_window.set_device_label(getattr(t, "device", "cpu"))
 
     @Slot(str)
     def _on_loader_failed(self, err: str):
@@ -281,12 +290,16 @@ class App(QObject):
 
     # ---- Hotkey handlers ----
     def _mode(self) -> str:
-        return self.cfg["hotkey"].get("mode", "push_to_talk")
+        return self.cfg["hotkey"].get("mode", "toggle")
 
     def _start_recording(self):
         if self.transcriber is None:
+            self.tray.notify("Whisper", "Modèle pas encore prêt, patiente un instant…")
             return
         if not self._busy.acquire(blocking=False):
+            # Une transcription précédente tient encore le verrou : on prévient
+            # au lieu d'ignorer silencieusement l'appui.
+            self.tray.notify("Whisper", "Transcription en cours, patiente…")
             return
         try:
             self._recording = True
@@ -299,8 +312,9 @@ class App(QObject):
                 self.overlay.show_recording()
                 self._level_timer.start()
             self.tray.set_recording()
-        except Exception as e:
+        except Exception:
             log.exception("erreur start")
+            self._recording = False
             if self._busy.locked():
                 self._busy.release()
 
@@ -358,7 +372,10 @@ class App(QObject):
     @Slot(str, float)
     def _on_transcribe_done(self, text: str, tt: float):
         try:
-            log.info(f"transcrit en {tt:.2f}s : {text!r}")
+            # On ne loggue PAS le texte dicté en clair (vie privée) : seulement
+            # sa longueur. Le contenu reste disponible en niveau DEBUG si besoin.
+            log.info(f"transcrit en {tt:.2f}s ({len(text)} caractères)")
+            log.debug(f"texte transcrit : {text!r}")
             if text:
                 inj = self.cfg["inject"]
                 result = inject(text, method=inj.get("method", "clipboard"),
@@ -371,7 +388,8 @@ class App(QObject):
                     )
                 elif result["fallback"]:
                     log.warning(f"fallback {result['method']} : {result['error']}")
-                history.append(text, self.transcriber.name, self._last_duration, tt)
+                history.append(text, self.transcriber.name, self._last_duration, tt,
+                               max_entries=self.cfg["runtime"].get("history_max", 50))
                 self._last_text = text
                 if self.settings_window:
                     self.settings_window.refresh_history()
@@ -415,7 +433,8 @@ class App(QObject):
         if not self._last_text:
             self.tray.notify("Whisper", "Aucune transcription récente à ré-injecter")
             return
-        log.info(f"ré-injection : {self._last_text!r}")
+        log.info("ré-injection du dernier texte transcrit")
+        log.debug(f"texte ré-injecté : {self._last_text!r}")
         inj = self.cfg["inject"]
         result = inject(self._last_text, method=inj.get("method", "clipboard"),
                         keep_in_clipboard=inj.get("keep_in_clipboard", True))
@@ -502,6 +521,7 @@ class App(QObject):
 def main():
     setup_logging()
     log.info("=== Whisper Home Made — démarrage ===")
+    log.info(f"fichier de configuration : {config.CONFIG_PATH}")
     app = App()
     sys.exit(app.run())
 

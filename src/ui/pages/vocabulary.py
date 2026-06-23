@@ -93,11 +93,29 @@ class VocabularyPage(QWidget):
             f"<span style='color:#9097A3'>· max recommandé 200</span>"
         )
 
+    # Au-delà, l'« initial_prompt » biaise la transcription au lieu de l'aider
+    # (et peut dépasser le contexte du modèle). On tronque par sécurité.
+    MAX_PROMPT_CHARS = 800
+
     def _save(self):
-        self.cfg["model"]["initial_prompt"] = self.vocab_edit.toPlainText().strip()
+        text = self.vocab_edit.toPlainText().strip()
+        truncated = False
+        if len(text) > self.MAX_PROMPT_CHARS:
+            text = text[:self.MAX_PROMPT_CHARS]
+            truncated = True
+            self.vocab_edit.setPlainText(text)
+        self.cfg["model"]["initial_prompt"] = text
         config.save(self.cfg)
         self.config_changed.emit()
-        QMessageBox.information(
-            self, "Sauvegardé",
-            "Vocabulaire enregistré. Recharge le modèle dans Modes pour l'activer."
-        )
+        if truncated:
+            QMessageBox.warning(
+                self, "Vocabulaire raccourci",
+                f"Le vocabulaire a été tronqué à {self.MAX_PROMPT_CHARS} caractères : "
+                "au-delà, il gêne la transcription au lieu de l'aider.\n\n"
+                "Garde une liste concise des mots/noms vraiment importants."
+            )
+        else:
+            QMessageBox.information(
+                self, "Sauvegardé",
+                "Vocabulaire enregistré. Recharge le modèle dans Modes pour l'activer."
+            )

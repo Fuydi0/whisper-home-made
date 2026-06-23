@@ -1,18 +1,21 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for Whisper Home Made.
+r"""PyInstaller spec for Whisper Home Made.
 
-Build with:
+Build via scripts\package.ps1 (recommended), or directly:
     .venv\Scripts\pyinstaller.exe Whisper.spec --noconfirm
 
+Set WHISPER_CPU_ONLY=1 for a lightweight CPU build (~370 MB, no CUDA DLLs).
+Unset / =0 for a GPU build that bundles NVIDIA cuBLAS/cuDNN DLLs (~1.2 GB).
+
 Outputs:
-    dist/Whisper/Whisper.exe   (+ accompanying _internal/ folder, ~1.2 GB)
+    dist/Whisper/Whisper.exe   (+ accompanying _internal/ folder)
 
 Notes:
 - mode=onedir (not onefile) -> faster startup, less AV false positives.
 - noupx -> avoids common heuristic flags.
 - console=False -> uses pythonw, no terminal flash.
-- Bundles NVIDIA cuBLAS/cuDNN DLLs from site-packages.
-- Bundles silero-vad and faster-whisper data files.
+- faster-whisper ships its own ONNX VAD; torch/silero are excluded from the
+  frozen build (OpenMP DLL conflict with ctranslate2).
 """
 
 from pathlib import Path
@@ -20,6 +23,10 @@ import os, sys, glob
 
 ROOT = Path(os.getcwd())
 SP = ROOT / ".venv" / "Lib" / "site-packages"
+
+# Build CPU-only : ne PAS embarquer les DLL CUDA (~1,2 Go), pour un exe léger
+# destiné aux machines sans GPU NVIDIA. Activé via WHISPER_CPU_ONLY=1.
+CPU_ONLY = os.environ.get("WHISPER_CPU_ONLY", "0") == "1"
 
 
 # --- Data files (config, sounds, assets, models metadata) ---
@@ -34,12 +41,8 @@ if sounds_dir.exists():
     for wav in sounds_dir.glob("*.wav"):
         datas.append((str(wav), "sounds"))
 
-# silero-vad: ship the .jit / .onnx weights
-silero_data = SP / "silero_vad" / "data"
-if silero_data.exists():
-    for f in silero_data.iterdir():
-        if f.is_file():
-            datas.append((str(f), "silero_vad/data"))
+# Note : on n'embarque PAS silero-vad. torch/silero sont exclus du build figé
+# (conflit OpenMP avec ctranslate2) ; faster-whisper applique son propre VAD ONNX.
 
 # faster-whisper: bundle its assets directory (vad model, etc.)
 fw_assets = SP / "faster_whisper" / "assets"
@@ -56,19 +59,18 @@ if fw_assets.exists():
 # STATUS_STACK_BUFFER_OVERRUN at startup.
 binaries = []
 ctranslate2_target = "ctranslate2"
-for sub in ("cublas/bin", "cudnn/bin", "cuda_nvrtc/bin", "cuda_runtime/bin"):
-    p = SP / "nvidia" / sub
-    if p.exists():
-        for dll in p.glob("*.dll"):
-            binaries.append((str(dll), ctranslate2_target))
+if not CPU_ONLY:
+    for sub in ("cublas/bin", "cudnn/bin", "cuda_nvrtc/bin", "cuda_runtime/bin"):
+        p = SP / "nvidia" / sub
+        if p.exists():
+            for dll in p.glob("*.dll"):
+                binaries.append((str(dll), ctranslate2_target))
 
 
 # --- Hidden imports (stuff PyInstaller can miss) ---
 hiddenimports = [
     "src.cuda_paths",
     "ctranslate2",
-    "silero_vad",
-    "silero_vad.utils_vad",
     "faster_whisper",
     "tokenizers",
     "huggingface_hub",
@@ -113,7 +115,7 @@ a = Analysis(
         "torchaudio",
         "silero_vad",
         "transformers",
-    ],
+    ] + (["nvidia"] if CPU_ONLY else []),
     noarchive=False,
 )
 

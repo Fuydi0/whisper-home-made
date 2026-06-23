@@ -14,7 +14,7 @@ class OnboardingDialog(QDialog):
     via la propriété `result_choice` quand l'utilisateur valide. Annulé = None.
     """
 
-    def __init__(self, default_model: str = "large-v3-turbo",
+    def __init__(self, default_model: str = "small",
                  default_language: str = "fr"):
         super().__init__()
         self.setWindowTitle("Bienvenue dans Whisper Home Made")
@@ -32,8 +32,9 @@ class OnboardingDialog(QDialog):
         root.addWidget(title)
 
         subtitle = QLabel(
-            "Whisper Home Made transcrit ta voix en local sur ton GPU. "
-            "Choisis ton modèle de départ et ta langue principale, et c'est parti."
+            "Whisper Home Made transcrit ta voix 100% en local sur ta machine "
+            "(carte graphique NVIDIA utilisée automatiquement si disponible, sinon "
+            "le processeur). Choisis ton modèle de départ et ta langue, et c'est parti."
         )
         subtitle.setWordWrap(True)
         subtitle.setStyleSheet("color: #9fa3ad; font-size: 13px;")
@@ -87,10 +88,14 @@ class OnboardingDialog(QDialog):
 
         tips = QLabel(
             "<b>Comment ça marche</b><br>"
-            "• <b>Maintiens F8</b> pour parler, <b>relâche</b> pour transcrire.<br>"
+            "• Appuie sur <b>Ctrl+Espace</b> pour démarrer, ré-appuie pour "
+            "transcrire (modifiable dans Configuration).<br>"
             "• <b>Esc</b> pendant l'enregistrement annule.<br>"
-            "• Tu peux changer hotkey, langue, modèle et vocabulaire à tout moment "
-            "depuis l'icône dans la barre des tâches."
+            "• Sans carte graphique NVIDIA, privilégie un petit modèle "
+            "(<b>Small</b> ou <b>Base</b>) : les gros modèles sont lents sur "
+            "processeur.<br>"
+            "• Tu peux changer raccourci, langue, modèle et vocabulaire à tout "
+            "moment depuis l'icône dans la barre des tâches."
         )
         tips.setWordWrap(True)
         tips.setTextFormat(Qt.RichText)
@@ -120,8 +125,8 @@ class OnboardingDialog(QDialog):
             self.info_label.setText("")
             return
         self.info_label.setText(
-            f"<b>{m['label']}</b> — Téléchargement initial : ~{m['size_mb']} Mo, "
-            f"VRAM : ~{m['vram_mb']} Mo<br>"
+            f"<b>{m['label']}</b> — Téléchargement initial : ~{m['size_mb']} Mo "
+            f"(une seule fois, nécessite Internet)<br>"
             f"<span style='color:#9fa3ad'>{m['desc']}</span>"
         )
 

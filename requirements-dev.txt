@@ -1,0 +1,5 @@
+# Outils pour builder l'exécutable autonome (scripts/package.ps1).
+# À installer en plus de requirements.txt côté développeur :
+#     pip install -r requirements-dev.txt
+pyinstaller>=6.0
+pillow>=10.0          # utilisé par scripts/make_icon.py pour (re)générer l'icône

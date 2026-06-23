@@ -1,0 +1,10 @@
+# Accélération GPU NVIDIA (optionnel).
+# À installer EN PLUS de requirements.txt si tu as une carte NVIDIA récente
+# (>= 4 Go de VRAM recommandés) :
+#     pip install -r requirements.txt
+#     pip install -r requirements-gpu.txt
+# Ces wheels embarquent cuBLAS et cuDNN : pas besoin d'installer CUDA Toolkit
+# ni cuDNN à la main. Sans GPU NVIDIA, NE PAS installer ce fichier (inutile,
+# ~1,9 Go). L'app détecte automatiquement le GPU et bascule sur le CPU sinon.
+nvidia-cublas-cu12
+nvidia-cudnn-cu12>=9.0

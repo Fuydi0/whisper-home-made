@@ -73,7 +73,10 @@ def paste_via_clipboard(text: str, keep_in_clipboard: bool = True):
     _send(_ki(VK_V, 0, KEYEVENTF_KEYUP))
     _send(_ki(VK_CONTROL, 0, KEYEVENTF_KEYUP))
     if backup is not None:
-        time.sleep(0.1)
+        # On laisse à l'application cible le temps de réellement coller (Ctrl+V
+        # est asynchrone) avant de restaurer le presse-papier d'origine, sinon
+        # on risque d'écraser le texte avant qu'il ne soit collé.
+        time.sleep(0.4)
         try:
             pyperclip.copy(backup)
         except Exception:

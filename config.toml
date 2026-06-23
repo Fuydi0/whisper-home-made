@@ -5,9 +5,9 @@ cancel_key = "esc"
 reinject_key = "f9"
 
 [model]
-name = "large-v3-turbo"
-device = "cuda"
-compute_type = "float16"
+name = "small"
+device = "auto"
+compute_type = "auto"
 language = "fr"
 beam_size = 5
 initial_prompt = ""
@@ -30,8 +30,7 @@ warmup_on_start = true
 beep = true
 autostart = false
 history_max = 50
-onboarded = true
+onboarded = false
 
 [ui]
 overlay_enabled = true
-

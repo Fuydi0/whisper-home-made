@@ -65,21 +65,34 @@ def trim_with_vad(audio: np.ndarray, samplerate: int, threshold: float,
                   min_silence_ms: int) -> np.ndarray:
     if audio.size == 0:
         return audio
+    # silero VAD n'accepte que 8000 / 16000 Hz (ou un multiple de 16000). Pour
+    # tout autre taux, on saute le pré-rognage : faster-whisper applique de toute
+    # façon son propre VAD interne (vad_filter=True).
+    if samplerate not in (8000, 16000) and samplerate % 16000 != 0:
+        return audio
     try:
         from silero_vad import get_speech_timestamps
         import torch
     except ImportError:
         return audio
-    model = _vad_model()
-    tensor = torch.from_numpy(audio)
-    ts = get_speech_timestamps(
-        tensor, model,
-        sampling_rate=samplerate,
-        threshold=threshold,
-        min_silence_duration_ms=min_silence_ms,
-    )
+    try:
+        model = _vad_model()
+        tensor = torch.from_numpy(audio)
+        ts = get_speech_timestamps(
+            tensor, model,
+            sampling_rate=samplerate,
+            threshold=threshold,
+            min_silence_duration_ms=min_silence_ms,
+        )
+    except Exception:
+        # En cas de pépin (taux inattendu, modèle indisponible…), on ne casse
+        # jamais la dictée : on renvoie l'audio non modifié.
+        log.exception("VAD silero échoué, audio renvoyé brut")
+        return audio
     if not ts:
-        return np.zeros(0, dtype=np.float32)
+        # Aucune parole détectée par silero : on laisse faster-whisper trancher
+        # plutôt que de renvoyer un audio vide (qui serait jugé « trop court »).
+        return audio
     start = ts[0]["start"]
     end = ts[-1]["end"]
     return audio[start:end]

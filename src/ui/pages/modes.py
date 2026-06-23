@@ -55,6 +55,23 @@ class ModesPage(QWidget):
         model_card.add(hr())
         model_card.add(self.model_info)
 
+        # ---- Matériel (device) ----
+        model_card.add(hr())
+        self.device_combo = QComboBox()
+        self.device_combo.addItem("Automatique (GPU si disponible, sinon CPU)", "auto")
+        self.device_combo.addItem("Carte graphique NVIDIA (GPU)", "cuda")
+        self.device_combo.addItem("Processeur (CPU)", "cpu")
+        i = self.device_combo.findData(cfg["model"].get("device", "auto"))
+        if i >= 0:
+            self.device_combo.setCurrentIndex(i)
+        self.device_combo.setMinimumWidth(220)
+        model_card.add_row(
+            "Matériel",
+            self.device_combo,
+            help_text="« Automatique » convient à tout le monde. Le GPU n'accélère "
+                      "que si tu as une carte NVIDIA récente ; sinon, reste sur CPU."
+        )
+
         # Bouton + progress
         btn_row = QHBoxLayout()
         self.apply_btn = QPushButton("Appliquer ce modèle")
@@ -114,6 +131,10 @@ class ModesPage(QWidget):
     def _on_apply_model(self):
         mid = self.model_combo.currentData()
         self.cfg["model"]["name"] = mid
+        self.cfg["model"]["device"] = self.device_combo.currentData()
+        # Le compute_type optimal est déduit automatiquement du matériel au
+        # chargement (int8 sur CPU, float16 sur GPU) : on le laisse en « auto ».
+        self.cfg["model"]["compute_type"] = "auto"
         config.save(self.cfg)
         self.apply_btn.setEnabled(False)
         self.progress.show()
@@ -138,4 +159,27 @@ class ModesPage(QWidget):
         self.progress.hide()
         self.progress_label.setText(f"Échec : {err}")
         self.apply_btn.setEnabled(True)
+
+        low = err.lower()
+        looks_gpu = any(k in low for k in ("cuda", "cudnn", "cublas", "gpu"))
+        if looks_gpu and self.cfg["model"].get("device") != "cpu":
+            resp = QMessageBox.question(
+                self, "Problème avec le GPU",
+                "Le chargement sur la carte graphique a échoué :\n\n"
+                f"{err}\n\nVeux-tu réessayer sur le processeur (CPU) ? "
+                "C'est plus lent mais ça fonctionne partout.",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes,
+            )
+            if resp == QMessageBox.Yes:
+                self.cfg["model"]["device"] = "cpu"
+                self.cfg["model"]["compute_type"] = "auto"
+                i = self.device_combo.findData("cpu")
+                if i >= 0:
+                    self.device_combo.setCurrentIndex(i)
+                config.save(self.cfg)
+                self.apply_btn.setEnabled(False)
+                self.progress.show()
+                self.progress_label.setText("Nouvelle tentative sur CPU…")
+                self.model_change_requested.emit(self.cfg["model"]["name"])
+                return
         QMessageBox.critical(self, "Erreur", f"Chargement du modèle échoué :\n{err}")

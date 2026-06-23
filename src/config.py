@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import sys
 
@@ -35,13 +36,25 @@ ROOT = app_dir()  # backwards-compat
 
 def load(path: Path | None = None) -> dict:
     path = path or CONFIG_PATH
-    with open(path, "rb") as f:
-        return tomllib.load(f)
+    try:
+        with open(path, "rb") as f:
+            return tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError):
+        # Config absente ou corrompue : on retombe sur le défaut bundlé pour ne
+        # jamais empêcher l'app de démarrer.
+        bundled = bundle_dir() / "config.toml"
+        if bundled.exists() and bundled != path:
+            with open(bundled, "rb") as f:
+                return tomllib.load(f)
+        raise
 
 
 def save(cfg: dict, path: Path | None = None):
     path = path or CONFIG_PATH
-    with open(path, "w", encoding="utf-8") as f:
+    # Écriture atomique : on écrit dans un fichier temporaire puis on remplace,
+    # pour éviter de corrompre la config si l'écriture est interrompue.
+    tmp = Path(str(path) + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
         for section, values in cfg.items():
             if not isinstance(values, dict):
                 continue
@@ -49,6 +62,7 @@ def save(cfg: dict, path: Path | None = None):
             for k, v in values.items():
                 f.write(f"{k} = {_fmt(v)}\n")
             f.write("\n")
+    os.replace(tmp, path)
 
 
 def _fmt(v) -> str:
