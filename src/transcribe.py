@@ -27,15 +27,17 @@ def resolve_device(device: str, compute_type: str) -> tuple[str, str]:
     want_dev = (device or "auto").strip().lower()
     want_ct = (compute_type or "auto").strip().lower()
 
-    try:
-        cuda_ok = ctranslate2.get_cuda_device_count() > 0
-    except Exception:
-        cuda_ok = False
-
-    if want_dev in ("auto", "cuda"):
-        eff_dev = "cuda" if cuda_ok else "cpu"
-    else:
+    # On ne sonde CUDA que si l'utilisateur veut GPU/auto. Quand device="cpu"
+    # est explicite, on évite la sonde (inutile, et potentiellement lente sur un
+    # build CPU sans runtime CUDA).
+    if want_dev == "cpu":
         eff_dev = "cpu"
+    else:
+        try:
+            cuda_ok = ctranslate2.get_cuda_device_count() > 0
+        except Exception:
+            cuda_ok = False
+        eff_dev = "cuda" if cuda_ok else "cpu"
 
     try:
         supported = set(ctranslate2.get_supported_compute_types(eff_dev))

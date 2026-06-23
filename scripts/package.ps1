@@ -44,6 +44,17 @@ if (Test-Path "dist\Whisper\_internal\nvidia") {
     Write-Host "  - rien à nettoyer" -ForegroundColor Gray
 }
 
+# Build CPU : le binaire ne contient pas les DLL CUDA, donc on fige device="cpu"
+# dans la config embarquée (honnête, et évite toute sonde CUDA au démarrage).
+if (-not $Gpu) {
+    $bundledCfg = "dist\Whisper\_internal\config.toml"
+    if (Test-Path $bundledCfg) {
+        (Get-Content $bundledCfg -Raw) -replace 'device = "auto"','device = "cpu"' |
+            Set-Content $bundledCfg -Encoding utf8
+        Write-Host "  - config embarquée figée sur device=cpu" -ForegroundColor Gray
+    }
+}
+
 Write-Host "[4/6] Stats..." -ForegroundColor Cyan
 $size = (Get-ChildItem "dist\Whisper" -Recurse | Measure-Object -Property Length -Sum).Sum
 Write-Host ("  Whisper/ : {0:N0} Mo" -f ($size / 1MB))
